@@ -142,7 +142,7 @@ Remarks:
 * It's better to do a 'make cleanIP' (or cleanAll) between builds
 * For the moment debugging can be done with Vivado ILA. JTAG debugging and Manta tracing will come at some point.
 
-## Gateware (ULX5M-GS)
+## Gateware (Gatemate ULX5M-GS)
 
 ```
 cd fpga/generator
@@ -150,9 +150,15 @@ make gatemate-bitstream-experimental
 make gatemate-flash
 ```
 
+Network boot needs Yocto build binaries: 
+- fw_jump.bin (OpenSBI)
+- cvwsoc.dtb (shared between OpenSBI and Kernel)
+- linux.bin (Kernel + initramfs)
+
+
 Remarks:
 - This is a first attempt on a Gatemate FPGA and it is really a WIP. Very limited SoC features
-- LLM did most of the hard work of applying all the tricks to have something 'reproducible'.
+- LLM did most of the hard work of trying different stuff and applying all the hacks from LiteX to have something 'reproducible'.
 - Network boot only, 20 MHz Vexriscv cpu without C, F and D extensions.
 - Hardware with limitations, toolchain not very stable. Flash setup issues. Toolchain often never converging, etc.
 - 'experimental': it doesn't meet timing requirements, and small changes often lead to toolchain running forever without 'converging'.
