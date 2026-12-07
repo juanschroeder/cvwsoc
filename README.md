@@ -19,8 +19,9 @@ Simulation (Verilator) and co-simulation (Renode) supported.
 
 ## Features
 - 32 / 64 bits configurable CPUs 
-    - Wally, CVA6, CVA6S+, Veriscv
+    - Wally, CVA6, CVA6S+, Veriscv, Vexiiriscv, Naxriscv
 - Yocto-based Linux images, u-boot, OpenSBI.
+- Bootrom: U-boot SPL based, SD card boot, network boot and LiteDRAM support.
 - Open source IPs:
     - Core-V Wally: CPU, GPIO, UART, PLIC, SPI
     - SDHCI (micro SD card boot)
@@ -84,7 +85,7 @@ Simulation (Verilator) and co-simulation (Renode) supported.
 
 
 
-## Gateware (Vivado)
+## Gateware (Xilinx/Vivado)
 
 Repo: https://github.com/juanschroeder/cvw/tree/cvwsoc
 
@@ -130,6 +131,10 @@ Where [TARGET] can be:
 - nexysa7cva6rv32w64soc:         CV32A6 build for Nexys A7
 - nexysa7cva6sprv32w64soc        CV32A6S+
 - nexysa7vexsoc:                 Vexriscv build for Nexys A7 (RV32)
+- ...vexiisoc
+- ...vexxiirv32soc
+- ...naxsoc
+- ...naxrv32soc
 - etc
 
 Remarks:
@@ -137,8 +142,32 @@ Remarks:
 * It's better to do a 'make cleanIP' (or cleanAll) between builds
 * For the moment debugging can be done with Vivado ILA. JTAG debugging and Manta tracing will come at some point.
 
+## Gateware (ULX5M-GS)
 
-### Gateware (openXC7, only for Genesys 2 for now)
+```
+cd fpga/generator
+make gatemate-bitstream-experimental
+make gatemate-flash
+```
+
+Remarks:
+- This is a first attempt on a Gatemate FPGA and it is really a WIP. Very limited SoC features
+- LLM did most of the hard work of applying all the tricks to have something 'reproducible'.
+- Network boot only, 20 MHz Vexriscv cpu without C, F and D extensions.
+- Hardware with limitations, toolchain not very stable. Flash setup issues. Toolchain often never converging, etc.
+- 'experimental': it doesn't meet timing requirements, and small changes often lead to toolchain running forever without 'converging'.
+- Vexriscv CPU used in this build is simpler/smaller, enough to fit, be 'closer' to reach the 20 MHz aimed in the Litex reference build and make PnR finish.
+    - Impossible to fit the previously used Vexriscv (and the toolchain would often not work when FPGA is more 'full').
+- Network boots (OpenSBI->Kernel, no u-boot) and boots initramfs image built in Yocto repo. Kernel + initramfs consume most of RAM.
+    - SD card interface does not work. SPI mode SD card will be eventually tried to release some RAM.
+- Needs cleanup and refactoring with newer OpenXC7 builds.
+- No Gatemate A2 (bigger FPGA) boards available yet. That would have room for more stuff.
+
+
+Reference: https://github.com/intergalaktik/ulx5m-gs
+
+
+## Gateware (openXC7, only for Genesys 2 for now)
 
 ```
 cd fpga/generatorxc7
@@ -166,8 +195,18 @@ Asciinema of boot process over serial:
 
 # Doom Demos in FPGA boards
 
+## Fastest known Doom run
 
-## Doom on the Genesys 2 (demo, no sound)
+Doom on Naxriscv RV32 @120MHz on Genesys 2 and no audio: 
+
+```
+timed 3623 gametics in 1785 realtics (71.039215 fps)
+```
+
+**Summary**: Naxriscv > Vexiiriscv > Vexriscv > CVA6S+ > CVA6 > Wally.
+
+
+## Doom on Wally on the Genesys 2 (demo, no sound)
 
 [![Watch the video](https://img.youtube.com/vi/BBkvet0Lh4Y/default.jpg)](https://youtu.be/BBkvet0Lh4Y)
 
@@ -232,7 +271,7 @@ Console:
 **UPDATE**: latest version performance without audio and UberDDR3: about **19.8 fps**.
 
 
-## Doom on the Genesys 2 (with I2S audio)
+## Doom on Wally on the Genesys 2 (with I2S audio)
 
 
     # fbdoom -iwad /usr/share/games/doom/freedm.wad -timedemo demo4
@@ -347,6 +386,7 @@ Boards supported and/or planned :
 - Supported:
   - Digilent Nexys A7-100T (does not fit in an A35T)
   - Digilent Genesys 2
+  - ULX5M-GS + Raspberry Pi CM IO board
 - Coming soon:
   - Qmtech Kintex-7
  
@@ -1039,4 +1079,7 @@ root@cvwsoc-nexysa7rv32:~#
 - Cheshire: https://github.com/pulp-platform/cheshire
 - CVA6: https://github.com/pulp-platform/cva6 / https://github.com/openhwgroup/cva6
 - Vexriscv: https://github.com/spinalhdl/vexriscv
+- Vexiiriscv:
+- Naxriscv:
+- ULX5M stuff: https://github.com/intergalaktik/ulx5m-gs, 
 - etc
